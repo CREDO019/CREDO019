@@ -1,49 +1,93 @@
 <p align="center">
-  <img src="./assets/profile_banner.svg" alt="Emirhan Özkaya - Software Developer" width="100%" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/header-dark.svg" />
+    <img src="./profile/cards/header-light.svg" alt="Emirhan Özkaya (@CREDO019) — Flutter &amp; Backend Developer building product-focused apps &amp; applied AI" width="100%" />
+  </picture>
 </p>
 
 <p align="center">
-  <a href="https://flutter.dev"><img src="https://img.shields.io/badge/Flutter-02569B?style=flat-square&logo=flutter&logoColor=white" alt="Flutter" /></a>
-  <a href="https://dart.dev"><img src="https://img.shields.io/badge/Dart-0175C2?style=flat-square&logo=dart&logoColor=white" alt="Dart" /></a>
-  <a href="https://supabase.com"><img src="https://img.shields.io/badge/Supabase-3FCF8E?style=flat-square&logo=supabase&logoColor=white" alt="Supabase" /></a>
-  <a href="https://firebase.google.com"><img src="https://img.shields.io/badge/Firebase-FFCA28?style=flat-square&logo=firebase&logoColor=111111" alt="Firebase" /></a>
-  <a href="https://dotnet.microsoft.com"><img src="https://img.shields.io/badge/.NET-512BD4?style=flat-square&logo=dotnet&logoColor=white" alt=".NET" /></a>
-  <a href="https://www.python.org"><img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python" /></a>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/about-dark.svg" />
+    <img src="./profile/cards/about-light.svg" alt="About Emirhan Özkaya as git log" width="100%" />
+  </picture>
 </p>
 
-## About
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/stack-dark.svg" />
+    <img src="./profile/cards/stack-light.svg" alt="Tech stack: Flutter, Dart, Swift, C#, .NET, Python, JavaScript, Node.js, MongoDB, PostgreSQL, Firebase, Supabase, Redis, Docker, Git, GitHub Actions" width="100%" />
+  </picture>
+</p>
 
-I build product-focused mobile and backend applications with clear architecture,
-secure data boundaries and practical user experience decisions.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/stats-dark.svg" />
+    <img src="./profile/cards/stats-light.svg" alt="GitHub stats for CREDO019" width="49%" />
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/languages-dark.svg" />
+    <img src="./profile/cards/languages-light.svg" alt="Top programming languages for CREDO019" width="49%" />
+  </picture>
+</p>
 
-My recent work covers Flutter applications, Supabase and Firebase backends,
-ASP.NET Core systems and computer-vision experiments.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/streak-dark.svg" />
+    <img src="./profile/cards/streak-light.svg" alt="Contribution calendar and streak for CREDO019" width="100%" />
+  </picture>
+</p>
 
-## Featured Work
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/projects-heading-dark.svg" />
+    <img src="./profile/cards/projects-heading-light.svg" alt="Featured projects" width="100%" />
+  </picture>
+</p>
 
-| Project | Product Focus | Engineering Highlights |
-| --- | --- | --- |
-| [**ARCA TRIBUN**](https://github.com/CREDO019/ARCA_TRIBUN) | Digital fan experience and matchday assistant concept | Flutter, Riverpod, Supabase, RLS, offline fallbacks |
-| [**Engelsiz Kaldirim**](https://github.com/CREDO019/engelsiz_kaldirim) | Civic reporting for sidewalk accessibility | Flutter, Firebase, ML Kit OCR, location workflows |
-| [**Ahlatci Web App**](https://github.com/CREDO019/ahlatciwebapp) | Subscriber and invoice management | ASP.NET Core MVC, EF Core, SQL Server, role-based authorization |
-| [**RaiseTrack AI**](https://github.com/CREDO019/raisetrack-ai) | AI-assisted product experiment | Python, rapid prototyping, applied AI workflow |
+<p align="center">
+  <a href="https://github.com/CREDO019"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/project-1-dark.svg" />
+    <img src="./profile/cards/project-1-light.svg" alt="Kardeş Kütüphane — TÜBİTAK 2209-A supported community book sharing and social library platform." width="49%" />
+  </picture></a>
+  <a href="https://github.com/CREDO019"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/project-2-dark.svg" />
+    <img src="./profile/cards/project-2-light.svg" alt="StadPixel — Interactive stadium seat, matchday &amp; pixel-art fan experience mobile app." width="49%" />
+  </picture></a>
+</p>
 
-## Engineering Focus
+<p align="center">
+  <a href="https://github.com/CREDO019/ARCA_TRIBUN"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/project-3-dark.svg" />
+    <img src="./profile/cards/project-3-light.svg" alt="ARCA Tribün — Digital fan experience and matchday assistant concept with offline fallbacks." width="49%" />
+  </picture></a>
+  <a href="https://github.com/CREDO019"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/project-4-dark.svg" />
+    <img src="./profile/cards/project-4-light.svg" alt="ExamMind AI — AI-powered exam preparation, study planning &amp; smart question analysis pilot." width="49%" />
+  </picture></a>
+</p>
 
-```text
-Mobile Products      Flutter · Dart · Riverpod
-Backend Systems      Supabase · PostgreSQL · Firebase · ASP.NET Core
-Data & Security      Row Level Security · Auth · Local persistence
-Applied AI           OCR · Computer vision · Product experiments
-```
+<p align="center">
+  <a href="https://github.com/CREDO019"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/link-1-dark.svg" />
+    <img src="./profile/cards/link-1-light.svg" alt="GitHub: @CREDO019" width="23%" />
+  </picture></a>
+  <a href="https://www.instagram.com/emirhan_credo/"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/link-2-dark.svg" />
+    <img src="./profile/cards/link-2-light.svg" alt="Instagram: @emirhan_credo" width="23%" />
+  </picture></a>
+  <a href="https://www.linkedin.com/in/emirhan-ozkaya-94978724a/"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/link-3-dark.svg" />
+    <img src="./profile/cards/link-3-light.svg" alt="LinkedIn: Emirhan Özkaya" width="23%" />
+  </picture></a>
+  <a href="mailto:info@credo.net.tr"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/link-4-dark.svg" />
+    <img src="./profile/cards/link-4-light.svg" alt="Email: info@credo.net.tr" width="23%" />
+  </picture></a>
+</p>
 
-## Current Direction
-
-- Building portfolio-grade products with realistic architecture and documentation
-- Improving mobile release quality through testing, offline behavior and secure configuration
-- Turning prototypes into clear, demo-ready product stories
-
-## Contact
-
-For project discussions and collaboration, open an issue in the relevant
-repository or reach out through GitHub.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/footer-dark.svg" />
+    <img src="./profile/cards/footer-light.svg" alt="git push origin main — Everything up-to-date" width="100%" />
+  </picture>
+</p>

@@ -1,0 +1,104 @@
+{
+  "username": "CREDO019",
+  "name": "EMIRHAN",
+  "fullName": "Emirhan Özkaya",
+  "role": "Flutter & Backend Developer building product-focused apps & applied AI",
+  "location": "Corum, Turkey",
+  "avatar": "profile/avatar.jpg",
+  "about": [
+    {
+      "date": "2026-12-17",
+      "message": "feat: Developing StadPixel & Kardeş Kütüphane"
+    },
+    {
+      "date": "2026-12-15",
+      "message": "learn: Production security & mobile app deployment"
+    },
+    {
+      "date": "2026-11-27",
+      "message": "milestone: Completed TÜBİTAK 2209-A project report"
+    },
+    {
+      "date": "2020",
+      "message": "init: Started my software development journey"
+    }
+  ],
+  "stack": [
+    "Flutter",
+    "Dart",
+    "Swift",
+    "C#",
+    ".NET",
+    "Python",
+    "JavaScript",
+    "Node.js",
+    "MongoDB",
+    "PostgreSQL",
+    "Firebase",
+    "Supabase",
+    "Redis",
+    "Docker",
+    "Git",
+    "GitHub Actions"
+  ],
+  "projects": [
+    {
+      "name": "Kardeş Kütüphane",
+      "url": "https://github.com/CREDO019",
+      "description": "TÜBİTAK 2209-A supported community book sharing and social library platform.",
+      "language": "Dart",
+      "languageColor": "#00B4AB",
+      "tags": ["TÜBİTAK 2209-A", "Flutter", "Private"]
+    },
+    {
+      "name": "StadPixel",
+      "url": "https://github.com/CREDO019",
+      "description": "Interactive stadium seat, matchday & pixel-art fan experience mobile app.",
+      "language": "Dart",
+      "languageColor": "#00B4AB",
+      "tags": ["Flutter", "Mobile", "In Progress"]
+    },
+    {
+      "name": "ARCA Tribün",
+      "url": "https://github.com/CREDO019/ARCA_TRIBUN",
+      "description": "Digital fan experience and matchday assistant concept with offline fallbacks.",
+      "language": "Dart",
+      "languageColor": "#00B4AB",
+      "tags": ["Flutter", "Supabase", "Riverpod"]
+    },
+    {
+      "name": "ExamMind AI",
+      "url": "https://github.com/CREDO019",
+      "description": "AI-powered exam preparation, study planning & smart question analysis pilot.",
+      "language": "Python",
+      "languageColor": "#3572A5",
+      "tags": ["Applied AI", "EdTech", "Private"]
+    }
+  ],
+  "links": [
+    {
+      "label": "GitHub",
+      "handle": "@CREDO019",
+      "url": "https://github.com/CREDO019",
+      "icon": "github"
+    },
+    {
+      "label": "Instagram",
+      "handle": "@emirhan_credo",
+      "url": "https://www.instagram.com/emirhan_credo/",
+      "icon": "instagram"
+    },
+    {
+      "label": "LinkedIn",
+      "handle": "Emirhan Özkaya",
+      "url": "https://www.linkedin.com/in/emirhan-ozkaya-94978724a/",
+      "icon": "linkedin"
+    },
+    {
+      "label": "Email",
+      "handle": "info@credo.net.tr",
+      "url": "mailto:info@credo.net.tr",
+      "icon": "mail"
+    }
+  ]
+}
