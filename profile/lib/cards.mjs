@@ -1,7 +1,6 @@
 import crypto from 'node:crypto';
 import { buildFontFaceCss } from './fonts.mjs';
 import { getIconSvg } from './icons.mjs';
-import { textToPixelGrid } from './pixel-font.mjs';
 
 export function esc(str) {
   return String(str)
@@ -32,383 +31,375 @@ function wrapText(text, maxChars) {
   return lines;
 }
 
-async function wrapSvg({ width, height, textForFont, styles, body }) {
+async function wrapSvg({ width, height, textForFont, styles = '', body }) {
   const fontCss = await buildFontFaceCss(textForFont || ' ');
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img">
   <style>
     ${fontCss}
-    svg { font-family: 'JetBrains Mono', monospace; }
+    .sans { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', Helvetica, Arial, sans-serif; }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
     ${styles}
     @media (prefers-reduced-motion: reduce) {
-      * { animation: none !important; transition: none !important; opacity: 1 !important; transform: none !important; stroke-dashoffset: 0 !important; }
+      * { animation: none !important; transition: none !important; opacity: 1 !important; transform: none !important; }
     }
   </style>
   ${body}
 </svg>`;
 }
 
-function cardFrame(width, height, theme) {
-  return `<rect x="1" y="1" width="${width - 2}" height="${height - 2}" rx="14" fill="${theme.card}" stroke="${theme.border}" stroke-width="1.5"/>`;
+function cardFrame(width, height, theme, id = 'topEdge') {
+  return `
+    <defs>
+      <linearGradient id="${id}" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="${theme.primary}" stop-opacity="0"/>
+        <stop offset="28%" stop-color="${theme.primary}" stop-opacity="0.55"/>
+        <stop offset="72%" stop-color="${theme.secondary}" stop-opacity="0.55"/>
+        <stop offset="100%" stop-color="${theme.secondary}" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <rect x="0.75" y="0.75" width="${width - 1.5}" height="${height - 1.5}" rx="16" fill="${theme.card}" stroke="${theme.border}" stroke-width="1.5"/>
+    <line x1="24" y1="1.2" x2="${width - 24}" y2="1.2" stroke="url(#${id})" stroke-width="1.5"/>
+  `;
 }
 
 function sampleBadge(x, y, theme) {
   return `<g transform="translate(${x}, ${y})">
-    <rect width="92" height="22" rx="6" fill="${theme.badgeBg}" stroke="${theme.border}" stroke-width="1"/>
-    <text x="46" y="15" text-anchor="middle" font-size="10" font-weight="600" fill="${theme.muted}">Sample data</text>
+    <rect width="74" height="22" rx="11" fill="${theme.bg}" stroke="${theme.border}" stroke-width="1"/>
+    <text class="mono" x="37" y="14.5" text-anchor="middle" font-size="10" font-weight="600" fill="${theme.muted}">Sample</text>
   </g>`;
 }
 
-export async function renderHeaderCard({ config, avatarGrid, theme }) {
+export async function renderHeroCard({ config, avatarBase64, theme }) {
   const width = 1280;
-  const height = 420;
-  const cells = [];
+  const height = 296;
+  const textForFont = `PORTFOLIO // SOFTWARE ENGINEER @${config.username} ${config.location} TÜBİTAK 2209-A credo.config.ts const developer focus building stack status Flutter .NET AI StadPixel Kardeş Kütüphane Dart C# Python Supabase Shipping production apps`;
 
-  // 40x40 Avatar grid on the left (7px square + 1px gap = 8px step -> 320x320)
-  const avX = 48;
-  const avY = 50;
-  for (let r = 0; r < 40; r++) {
-    for (let c = 0; c < 40; c++) {
-      const shadeIdx = avatarGrid[r][c];
-      const fill = theme.avatarShades[shadeIdx];
-      const delay = ((r + c) * 0.018).toFixed(3);
-      cells.push(
-        `<rect class="sq" x="${avX + c * 8}" y="${avY + r * 8}" width="7" height="7" rx="1.5" fill="${fill}" style="animation-delay:${delay}s"/>`
-      );
+  const dotPattern = [];
+  for (let gx = 32; gx < width - 20; gx += 28) {
+    for (let gy = 24; gy < height - 20; gy += 28) {
+      dotPattern.push(`<circle cx="${gx}" cy="${gy}" r="1" fill="${theme.border}" opacity="0.45"/>`);
     }
   }
 
-  // Right: 45x11 contribution grid spelling EMIRHAN in 5x7 pixel font
-  const pixelRows = textToPixelGrid(config.name);
-  const cols = Math.max(45, pixelRows[0].length + 4);
-  const rows = 11;
-  const offsetCol = Math.floor((cols - pixelRows[0].length) / 2);
-  const offsetRow = 2;
-  const gridX = 416;
-  const gridY = 62;
-  const step = 17;
-
-  const nameSquares = [];
-  const bgSquares = [];
-
-  for (let r = 0; r < rows; r++) {
-    for (let c = 0; c < cols; c++) {
-      const pr = r - offsetRow;
-      const pc = c - offsetCol;
-      const isLetter = pr >= 0 && pr < 7 && pc >= 0 && pc < pixelRows[0].length && pixelRows[pr][pc];
-      const x = gridX + c * step;
-      const y = gridY + r * step;
-
-      if (isLetter) {
-        const delay = (0.35 + c * 0.032).toFixed(3);
-        const color = (c + r) % 7 === 0 ? theme.secondary : theme.primary;
-        nameSquares.push(
-          `<rect class="name-sq" x="${x}" y="${y}" width="14" height="14" rx="3" fill="${color}" style="animation-delay:${delay}s"/>`
-        );
-      } else {
-        const rnd = (r * 31 + c * 17 + 7) % 10;
-        const lvl = rnd < 5 ? 0 : rnd < 8 ? 1 : 2;
-        const delay = ((r + c) * 0.015).toFixed(3);
-        bgSquares.push(
-          `<rect class="bg-sq" x="${x}" y="${y}" width="14" height="14" rx="3" fill="${theme.squares[lvl]}" style="animation-delay:${delay}s"/>`
-        );
-      }
-    }
-  }
-
-  const textForFont = `${config.role} ${config.location} @${config.username} ${config.fullName}`;
   const styles = `
-    @keyframes sqPop {
-      0%, 4% { opacity: 0.15; transform: scale(0.75); }
-      14%, 86% { opacity: 1; transform: scale(1); }
-      94%, 100% { opacity: 0.15; transform: scale(0.75); }
+    @keyframes ambientShift {
+      0%, 100% { opacity: 0.78; }
+      50% { opacity: 1; }
     }
-    @keyframes nameLight {
-      0%, 8% { opacity: 0.12; transform: scale(0.8); }
-      18%, 86% { opacity: 1; transform: scale(1); }
-      94%, 100% { opacity: 0.12; transform: scale(0.8); }
+    @keyframes cursorBlink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
     }
-    @keyframes bgDim {
-      0%, 10% { opacity: 0.85; }
-      20%, 86% { opacity: 0.42; }
-      94%, 100% { opacity: 0.85; }
-    }
-    @keyframes sweep {
-      0%, 20% { transform: translateX(-180px); opacity: 0; }
-      26% { opacity: 0.35; }
-      44% { transform: translateX(820px); opacity: 0; }
-      100% { transform: translateX(820px); opacity: 0; }
-    }
-    .sq { transform-box: fill-box; transform-origin: center; animation: sqPop 12s ease-in-out infinite; }
-    .name-sq { transform-box: fill-box; transform-origin: center; animation: nameLight 12s ease-in-out infinite; }
-    .bg-sq { animation: bgDim 12s ease-in-out infinite; }
-    .sweep-bar { animation: sweep 12s ease-in-out infinite; }
+    .hero-glow { animation: ambientShift 7s ease-in-out infinite; }
+    .cursor { animation: cursorBlink 1.1s step-end infinite; }
   `;
 
   const body = `
     <defs>
-      <linearGradient id="sweepGrad" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0%" stop-color="${theme.sweep}" stop-opacity="0"/>
-        <stop offset="50%" stop-color="${theme.sweep}" stop-opacity="0.7"/>
-        <stop offset="100%" stop-color="${theme.sweep}" stop-opacity="0"/>
+      <linearGradient id="heroRim" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="${theme.primary}"/>
+        <stop offset="100%" stop-color="${theme.secondary}"/>
       </linearGradient>
-      <clipPath id="nameClip">
-        <rect x="${gridX}" y="${gridY}" width="${cols * step}" height="${rows * step}" rx="6"/>
+      <radialGradient id="glowL" cx="14%" cy="45%" r="40%">
+        <stop offset="0%" stop-color="${theme.primary}" stop-opacity="0.22"/>
+        <stop offset="100%" stop-color="${theme.primary}" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="glowR" cx="84%" cy="28%" r="45%">
+        <stop offset="0%" stop-color="${theme.secondary}" stop-opacity="0.20"/>
+        <stop offset="100%" stop-color="${theme.secondary}" stop-opacity="0"/>
+      </radialGradient>
+      <clipPath id="heroClip">
+        <rect x="1" y="1" width="${width - 2}" height="${height - 2}" rx="16"/>
+      </clipPath>
+      <clipPath id="squircleClip">
+        <rect x="44" y="64" width="168" height="168" rx="30"/>
       </clipPath>
     </defs>
-    ${cardFrame(width, height, theme)}
-    ${cells.join('\n    ')}
-    ${bgSquares.join('\n    ')}
-    ${nameSquares.join('\n    ')}
-    <g clip-path="url(#nameClip)">
-      <rect class="sweep-bar" x="${gridX}" y="${gridY}" width="140" height="${rows * step}" fill="url(#sweepGrad)" opacity="0"/>
+
+    ${cardFrame(width, height, theme, 'heroEdge')}
+    <g clip-path="url(#heroClip)">
+      ${dotPattern.join('')}
+      <rect class="hero-glow" x="0" y="0" width="${width}" height="${height}" fill="url(#glowL)"/>
+      <rect class="hero-glow" x="0" y="0" width="${width}" height="${height}" fill="url(#glowR)"/>
     </g>
-    <text x="${gridX}" y="294" font-size="18" font-weight="700" fill="${theme.text}">${esc(config.fullName)} <tspan fill="${theme.primary}">@${esc(config.username)}</tspan></text>
-    <text x="${gridX}" y="328" font-size="15" font-weight="400" fill="${theme.muted}">${esc(config.role)}</text>
-    <g transform="translate(${gridX}, 352)">
-      <path d="M8 1a5 5 0 0 0-5 5c0 3.75 5 9 5 9s5-5.25 5-9a5 5 0 0 0-5-5zm0 6.8a1.8 1.8 0 1 1 0-3.6 1.8 1.8 0 0 1 0 3.6z" fill="${theme.secondary}"/>
-      <text x="22" y="13" font-size="14" font-weight="400" fill="${theme.muted}">${esc(config.location)}</text>
+
+    <!-- Studio Squircle Portrait -->
+    <rect x="41.5" y="61.5" width="173" height="173" rx="32" fill="none" stroke="url(#heroRim)" stroke-width="2.5"/>
+    <image href="data:image/png;base64,${avatarBase64}" x="44" y="64" width="168" height="168" clip-path="url(#squircleClip)" preserveAspectRatio="xMidYMid slice"/>
+    <g transform="translate(154, 212)">
+      <rect width="70" height="22" rx="11" fill="${theme.bg}" stroke="${theme.border}" stroke-width="1.2"/>
+      <circle cx="13" cy="11" r="4" fill="#3FB950"/>
+      <text class="mono" x="42" y="14.5" text-anchor="middle" font-size="10" font-weight="700" fill="${theme.text}">ONLINE</text>
+    </g>
+
+    <!-- Center Editorial Bio -->
+    <g transform="translate(248, 56)">
+      <text class="mono" x="0" y="14" font-size="11.5" font-weight="700" letter-spacing="1.4" fill="${theme.primary}">PORTFOLIO <tspan fill="${theme.muted}">//</tspan> SOFTWARE ENGINEER</text>
+      <text class="sans" x="0" y="62" font-size="42" font-weight="800" letter-spacing="-1.1" fill="${theme.text}">${esc(config.fullName)}</text>
+      <text class="mono" x="0" y="92" font-size="14" font-weight="600" fill="${theme.primary}">@${esc(config.username)} <tspan fill="${theme.muted}" font-weight="400">· ${esc(config.location)}</tspan></text>
+
+      <text class="sans" x="0" y="130" font-size="15.5" font-weight="400" fill="${theme.muted}">Flutter &amp; Backend Developer crafting product-focused</text>
+      <text class="sans" x="0" y="152" font-size="15.5" font-weight="400" fill="${theme.muted}">mobile apps, scalable APIs &amp; applied AI systems.</text>
+
+      <g transform="translate(0, 174)">
+        <rect width="122" height="26" rx="8" fill="${theme.primary}" fill-opacity="0.12" stroke="${theme.primary}" stroke-opacity="0.35" stroke-width="1"/>
+        <text class="mono" x="61" y="17" text-anchor="middle" font-size="11" font-weight="700" fill="${theme.primary}">Flutter &amp; .NET</text>
+
+        <rect x="132" width="114" height="26" rx="8" fill="${theme.secondary}" fill-opacity="0.12" stroke="${theme.secondary}" stroke-opacity="0.35" stroke-width="1"/>
+        <text class="mono" x="189" y="17" text-anchor="middle" font-size="11" font-weight="700" fill="${theme.secondary}">Applied AI</text>
+
+        <rect x="256" width="136" height="26" rx="8" fill="${theme.tile}" stroke="${theme.border}" stroke-width="1"/>
+        <text class="mono" x="324" y="17" text-anchor="middle" font-size="11" font-weight="600" fill="${theme.text}">TÜBİTAK 2209-A</text>
+      </g>
+    </g>
+
+    <!-- Right IDE Config Card -->
+    <g transform="translate(816, 40)">
+      <rect width="424" height="216" rx="12" fill="${theme.bg}" stroke="${theme.border}" stroke-width="1.2"/>
+      <rect width="424" height="34" rx="12" fill="${theme.tile}"/>
+      <rect y="22" width="424" height="12" fill="${theme.tile}"/>
+      <line x1="0" y1="34" x2="424" y2="34" stroke="${theme.border}" stroke-width="1"/>
+      <circle cx="18" cy="17" r="4.5" fill="#FF5F56" opacity="0.9"/>
+      <circle cx="33" cy="17" r="4.5" fill="#FFBD2E" opacity="0.9"/>
+      <circle cx="48" cy="17" r="4.5" fill="#27C93F" opacity="0.9"/>
+      <text class="mono" x="68" y="21" font-size="11.5" font-weight="600" fill="${theme.muted}">credo.config.ts</text>
+
+      <g transform="translate(18, 60)" font-size="12.2">
+        <text class="mono" y="0" fill="${theme.secondary}">const <tspan fill="${theme.text}" font-weight="700">profile</tspan> <tspan fill="${theme.muted}">= {</tspan></text>
+        <text class="mono" y="26" fill="${theme.muted}">  focus:    <tspan fill="${theme.primary}">"Flutter · Backend · AI"</tspan>,</text>
+        <text class="mono" y="52" fill="${theme.muted}">  building: <tspan fill="#3FB950">["StadPixel", "Kardeş Kütüphane"]</tspan>,</text>
+        <text class="mono" y="78" fill="${theme.muted}">  stack:    <tspan fill="${theme.primary}">["Dart", "C#", "Python", "Supabase"]</tspan>,</text>
+        <text class="mono" y="104" fill="${theme.muted}">  status:   <tspan fill="${theme.secondary}">"Shipping production apps"</tspan></text>
+        <text class="mono" y="130" fill="${theme.muted}">};</text>
+        <rect class="cursor" x="22" y="119" width="7" height="13" rx="1.5" fill="${theme.primary}"/>
+      </g>
     </g>
   `;
 
   return wrapSvg({ width, height, textForFont, styles, body });
 }
 
-export async function renderAboutCard({ config, theme }) {
-  const width = 1280;
-  const height = 264;
-  const rows = config.about;
-  const startY = 74;
-  const rowStep = 44;
-
-  const commitEls = rows.map((item, idx) => {
-    const y = startY + idx * rowStep;
-    const hash = shortHash(`${item.date}:${item.message}`);
-    const delay = (0.2 + idx * 0.28).toFixed(2);
-    const isHead = idx === 0;
-    const nodeColor = isHead ? theme.secondary : theme.primary;
-    const headBadge = isHead
-      ? `<rect x="136" y="${y - 13}" width="118" height="20" rx="5" fill="${theme.secondary}" fill-opacity="0.18" stroke="${theme.secondary}" stroke-width="1"/>
-         <text x="195" y="${y + 1}" text-anchor="middle" font-size="11" font-weight="700" fill="${theme.secondary}">HEAD -&gt; main</text>`
-      : '';
-    const msgX = isHead ? 268 : 136;
-
-    return `<g class="commit-row" style="animation-delay:${delay}s">
-      <rect x="44" y="${y - 7}" width="14" height="14" rx="3.5" fill="${nodeColor}"/>
-      <text x="72" y="${y + 4}" font-size="13" font-weight="700" fill="${theme.primary}">${hash}</text>
-      ${headBadge}
-      <text x="${msgX}" y="${y + 4}" font-size="14" font-weight="400" fill="${theme.text}">${esc(item.message)}</text>
-      <text x="1236" y="${y + 4}" text-anchor="end" font-size="13" font-weight="400" fill="${theme.muted}">${esc(item.date)}</text>
-    </g>`;
-  });
-
-  const lineLen = (rows.length - 1) * rowStep;
-  const textForFont = `git log --graph --oneline HEAD -> main ${rows.map((r) => `${shortHash(`${r.date}:${r.message}`)} ${r.message} ${r.date}`).join(' ')}`;
-
-  const styles = `
-    @keyframes lineDraw {
-      0%, 4% { stroke-dashoffset: ${lineLen}; }
-      18%, 86% { stroke-dashoffset: 0; }
-      94%, 100% { stroke-dashoffset: ${lineLen}; }
-    }
-    @keyframes rowFade {
-      0%, 4% { opacity: 0; transform: translateX(-10px); }
-      12%, 86% { opacity: 1; transform: translateX(0); }
-      94%, 100% { opacity: 0; transform: translateX(-10px); }
-    }
-    .branch-line { stroke-dasharray: ${lineLen}; animation: lineDraw 12s ease-in-out infinite; }
-    .commit-row { animation: rowFade 12s ease-out infinite; }
-  `;
-
-  const body = `
-    ${cardFrame(width, height, theme)}
-    <text x="44" y="38" font-size="14" font-weight="700" fill="${theme.muted}">$ git log --graph --oneline</text>
-    <line class="branch-line" x1="51" y1="${startY}" x2="51" y2="${startY + lineLen}" stroke="${theme.border}" stroke-width="2.5" stroke-linecap="round"/>
-    ${commitEls.join('\n    ')}
-  `;
-
-  return wrapSvg({ width, height, textForFont, styles, body });
-}
-
-export async function renderStackCard({ config, theme }) {
-  const width = 1280;
-  const height = 316;
-  const cols = 8;
-  const tileW = 138;
-  const tileH = 104;
-  const gap = 12;
-  const startX = 46;
-  const startY = 66;
-
-  const tiles = config.stack.slice(0, 16).map((tool, i) => {
-    const r = Math.floor(i / cols);
-    const c = i % cols;
-    const x = startX + c * (tileW + gap);
-    const y = startY + r * (tileH + gap);
-    const delay = (0.08 + i * 0.08).toFixed(2);
-    const iconColor = i % 3 === 0 ? theme.primary : i % 3 === 1 ? theme.secondary : theme.text;
-    const icon = getIconSvg(tool, iconColor);
-
-    return `<g class="tile" transform="translate(${x}, ${y})" style="animation-delay:${delay}s">
-      <rect width="${tileW}" height="${tileH}" rx="10" fill="${theme.tile}" stroke="${theme.border}" stroke-width="1"/>
-      <g transform="translate(${(tileW - 24) / 2}, 22)">${icon}</g>
-      <text x="${tileW / 2}" y="76" text-anchor="middle" font-size="12" font-weight="600" fill="${theme.text}">${esc(tool)}</text>
-    </g>`;
-  });
-
-  const textForFont = `tech stack // ${config.stack.length} tools ${config.stack.join(' ')}`;
-  const styles = `
-    @keyframes tileFlip {
-      0%, 4% { opacity: 0; transform: scaleX(0.15); }
-      14%, 86% { opacity: 1; transform: scaleX(1); }
-      94%, 100% { opacity: 0; transform: scaleX(0.15); }
-    }
-    .tile { transform-box: fill-box; transform-origin: center; animation: tileFlip 12s ease-out infinite; }
-  `;
-
-  const body = `
-    ${cardFrame(width, height, theme)}
-    <text x="46" y="40" font-size="14" font-weight="700" fill="${theme.muted}">tech stack <tspan fill="${theme.primary}">// ${config.stack.slice(0, 16).length} tools</tspan></text>
-    ${tiles.join('\n    ')}
-  `;
-
-  return wrapSvg({ width, height, textForFont, styles, body });
-}
-
-export async function renderStatsCard({ data, isSample, theme }) {
+export async function renderAboutBento({ config, theme }) {
   const width = 630;
-  const height = 300;
-  const items = [
-    { label: 'Commits', val: data.stats.commits },
-    { label: 'PRs', val: data.stats.prs },
-    { label: 'Issues', val: data.stats.issues },
-    { label: 'Stars', val: data.stats.stars },
-    { label: 'Repos', val: data.stats.repos },
+  const height = 296;
+  const rows = config.about;
+
+  const badgeColors = [theme.primary, theme.secondary, '#3FB950', theme.muted];
+  const items = rows.map((item, idx) => {
+    const y = 80 + idx * 52;
+    const hash = shortHash(`${item.date}:${item.message}`);
+    const [prefix, ...rest] = item.message.split(':');
+    const cleanMsg = rest.join(':').trim() || item.message;
+    const tag = rest.length > 0 ? prefix.trim() : 'log';
+    const tagColor = badgeColors[idx % badgeColors.length];
+    const tagW = Math.max(48, tag.length * 7.2 + 16);
+
+    return `<g transform="translate(26, ${y})">
+      <circle cx="8" cy="10" r="5" fill="${idx === 0 ? theme.secondary : theme.primary}"/>
+      ${idx === 0 ? `<circle cx="8" cy="10" r="9" fill="${theme.secondary}" opacity="0.22"/>` : ''}
+      <text class="mono" x="26" y="14" font-size="12" font-weight="700" fill="${theme.primary}">${hash}</text>
+      <rect x="86" y="0" width="${tagW}" height="19" rx="5" fill="${tagColor}" fill-opacity="0.14" stroke="${tagColor}" stroke-opacity="0.4" stroke-width="1"/>
+      <text class="mono" x="${86 + tagW / 2}" y="13" text-anchor="middle" font-size="10.5" font-weight="700" fill="${tagColor}">${esc(tag)}</text>
+      <text class="mono" x="578" y="14" text-anchor="end" font-size="11.5" fill="${theme.muted}">${esc(item.date)}</text>
+      <text class="sans" x="26" y="36" font-size="13.5" font-weight="500" fill="${theme.text}">${esc(cleanMsg)}</text>
+    </g>`;
+  });
+
+  const textForFont = `01 // RECENT LOGS main ${rows.map((r) => `${shortHash(`${r.date}:${r.message}`)} ${r.date} ${r.message.split(':')[0]}`).join(' ')}`;
+
+  const body = `
+    ${cardFrame(width, height, theme, 'aboutEdge')}
+    <text class="mono" x="26" y="36" font-size="12" font-weight="700" letter-spacing="0.8" fill="${theme.muted}">01 <tspan fill="${theme.primary}">//</tspan> RECENT LOGS</text>
+    <g transform="translate(514, 18)">
+      <rect width="90" height="24" rx="8" fill="${theme.secondary}" fill-opacity="0.14" stroke="${theme.secondary}" stroke-opacity="0.45" stroke-width="1"/>
+      <circle cx="14" cy="12" r="3.5" fill="${theme.secondary}"/>
+      <text class="mono" x="52" y="16" text-anchor="middle" font-size="11" font-weight="700" fill="${theme.secondary}">main</text>
+    </g>
+    <line x1="26" y1="54" x2="604" y2="54" stroke="${theme.border}" stroke-width="1"/>
+    <line x1="34" y1="90" x2="34" y2="246" stroke="${theme.border}" stroke-width="1.5"/>
+    ${items.join('\n    ')}
+  `;
+
+  return wrapSvg({ width, height, textForFont, body });
+}
+
+export async function renderStatsLangBento({ data, isSample, theme }) {
+  const width = 630;
+  const height = 296;
+
+  const metrics = [
+    { label: 'Commits', val: data.stats.commits, accent: theme.primary },
+    { label: 'PRs', val: data.stats.prs, accent: theme.secondary },
+    { label: 'Issues', val: data.stats.issues, accent: theme.primary },
+    { label: 'Stars', val: data.stats.stars, accent: theme.secondary },
+    { label: 'Repos', val: data.stats.repos, accent: '#3FB950' },
   ];
 
-  const maxBlocks = 7;
-  const blockW = 68;
-  const blockH = 16;
-  const blockGap = 4;
-  const baseY = 238;
-  const startX = 56;
-  const colStep = 112;
-
-  const towers = items.map((it, idx) => {
-    const x = startX + idx * colStep;
-    const count = it.val <= 0 ? 0 : Math.min(maxBlocks, Math.max(1, Math.round(Math.log10(it.val + 1) * 2.3)));
-    const blocks = [];
-    for (let b = 0; b < count; b++) {
-      const y = baseY - (b + 1) * (blockH + blockGap);
-      const delay = (0.12 + idx * 0.14 + b * 0.06).toFixed(2);
-      const fill = b === count - 1 ? theme.secondary : theme.squares[Math.min(3, Math.max(1, Math.ceil(((b + 1) / count) * 3)))];
-      blocks.push(`<rect class="blk" x="${x}" y="${y}" width="${blockW}" height="${blockH}" rx="3.5" fill="${fill}" style="animation-delay:${delay}s"/>`);
-    }
-    const topY = baseY - count * (blockH + blockGap) - 10;
-    const numDelay = (0.2 + idx * 0.14 + count * 0.06).toFixed(2);
-    return `
-      ${blocks.join('\n      ')}
-      <text class="num" x="${x + blockW / 2}" y="${topY}" text-anchor="middle" font-size="16" font-weight="700" fill="${theme.text}" style="animation-delay:${numDelay}s">${it.val}</text>
-      <text x="${x + blockW / 2}" y="264" text-anchor="middle" font-size="12" font-weight="600" fill="${theme.muted}">${it.label}</text>
-    `;
-  });
-
-  const textForFont = `github stats Sample data ${items.map((i) => `${i.label} ${i.val}`).join(' ')}`;
-  const styles = `
-    @keyframes dropBlk {
-      0%, 4% { opacity: 0; transform: translateY(-22px); }
-      14%, 86% { opacity: 1; transform: translateY(0); }
-      94%, 100% { opacity: 0; transform: translateY(-22px); }
-    }
-    @keyframes fadeNum {
-      0%, 8% { opacity: 0; }
-      18%, 86% { opacity: 1; }
-      94%, 100% { opacity: 0; }
-    }
-    .blk { animation: dropBlk 12s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
-    .num { animation: fadeNum 12s ease-out infinite; }
-  `;
-
-  const body = `
-    ${cardFrame(width, height, theme)}
-    <text x="34" y="40" font-size="14" font-weight="700" fill="${theme.muted}">github stats</text>
-    ${isSample ? sampleBadge(width - 122, 22, theme) : ''}
-    ${towers.join('\n    ')}
-  `;
-
-  return wrapSvg({ width, height, textForFont, styles, body });
-}
-
-export async function renderLanguagesCard({ data, isSample, theme }) {
-  const width = 630;
-  const height = 300;
-
-  // Allocate exactly 100 squares across top 5 languages
-  const topLangs = data.languages.slice(0, 5);
-  const totalPct = topLangs.reduce((s, l) => s + l.percent, 0) || 1;
-  let counts = topLangs.map((l) => Math.max(1, Math.round((l.percent / totalPct) * 100)));
-  let sum = counts.reduce((a, b) => a + b, 0);
-  if (counts.length > 0 && sum !== 100) {
-    counts[0] += 100 - sum;
-  }
-
-  const palette = [theme.primary, theme.secondary, '#3FB950', '#F59E0B', '#EC4899'];
-  const squareColors = [];
-  topLangs.forEach((l, idx) => {
-    const c = l.color || palette[idx % palette.length];
-    for (let k = 0; k < counts[idx]; k++) squareColors.push(c);
-  });
-  while (squareColors.length < 100) squareColors.push(theme.squares[0]);
-
-  const gridX = 42;
-  const gridY = 68;
-  const cell = 19;
-  const cells = [];
-  for (let i = 0; i < 100; i++) {
-    const r = Math.floor(i / 10);
-    const c = i % 10;
-    const delay = (0.05 + i * 0.015).toFixed(3);
-    cells.push(
-      `<rect class="lang-sq" x="${gridX + c * cell}" y="${gridY + r * cell}" width="15" height="15" rx="3" fill="${squareColors[i]}" style="animation-delay:${delay}s"/>`
-    );
-  }
-
-  const legend = topLangs.map((l, idx) => {
-    const y = 84 + idx * 36;
-    const color = l.color || palette[idx % palette.length];
-    return `<g transform="translate(268, ${y})">
-      <rect y="-11" width="14" height="14" rx="3.5" fill="${color}"/>
-      <text x="24" y="1" font-size="14" font-weight="600" fill="${theme.text}">${esc(l.name)}</text>
-      <text x="318" y="1" text-anchor="end" font-size="14" font-weight="700" fill="${theme.muted}">${counts[idx]}%</text>
+  const tileW = 108;
+  const kpis = metrics.map((m, i) => {
+    const x = 24 + i * (tileW + 10);
+    return `<g transform="translate(${x}, 68)">
+      <rect width="${tileW}" height="76" rx="11" fill="${theme.bg}" stroke="${theme.border}" stroke-width="1"/>
+      <rect x="18" y="0.5" width="${tileW - 36}" height="2.5" rx="1.25" fill="${m.accent}"/>
+      <text class="sans" x="${tileW / 2}" y="39" text-anchor="middle" font-size="22" font-weight="800" fill="${theme.text}">${m.val}</text>
+      <text class="mono" x="${tileW / 2}" y="59" text-anchor="middle" font-size="11" font-weight="600" fill="${theme.muted}">${m.label}</text>
     </g>`;
   });
 
-  const textForFont = `top languages Sample data ${topLangs.map((l, i) => `${l.name} ${counts[i]}%`).join(' ')}`;
-  const styles = `
-    @keyframes langPop {
-      0%, 3% { opacity: 0.1; transform: scale(0.6); }
-      12%, 86% { opacity: 1; transform: scale(1); }
-      94%, 100% { opacity: 0.1; transform: scale(0.6); }
-    }
-    .lang-sq { transform-box: fill-box; transform-origin: center; animation: langPop 12s ease-out infinite; }
-  `;
+  const topLangs = data.languages.slice(0, 6);
+  const totalPct = topLangs.reduce((s, l) => s + l.percent, 0) || 1;
+  const barW = 582;
+  let curX = 0;
+  const palette = [theme.primary, theme.secondary, '#3FB950', '#F59E0B', '#EC4899', '#38BDF8'];
+
+  const segments = topLangs.map((l, idx) => {
+    const w = idx === topLangs.length - 1 ? barW - curX : Math.max(8, Math.round((l.percent / totalPct) * barW));
+    const color = l.color || palette[idx % palette.length];
+    const seg = `<rect x="${curX}" y="0" width="${w}" height="10" fill="${color}"/>`;
+    curX += w;
+    return seg;
+  });
+
+  const legend = topLangs.map((l, idx) => {
+    const col = idx % 2;
+    const row = Math.floor(idx / 2);
+    const lx = 24 + col * 298;
+    const ly = 212 + row * 26;
+    const color = l.color || palette[idx % palette.length];
+    const pct = Math.round((l.percent / totalPct) * 100);
+    const miniW = Math.max(6, Math.round((pct / 100) * 90));
+    return `<g transform="translate(${lx}, ${ly})">
+      <circle cx="5" cy="-4" r="4.5" fill="${color}"/>
+      <text class="sans" x="16" y="0" font-size="12.5" font-weight="600" fill="${theme.text}">${esc(l.name)}</text>
+      <rect x="136" y="-8" width="90" height="6" rx="3" fill="${theme.tile}"/>
+      <rect x="136" y="-8" width="${miniW}" height="6" rx="3" fill="${color}"/>
+      <text class="mono" x="278" y="0" text-anchor="end" font-size="12" font-weight="600" fill="${theme.muted}">${pct}%</text>
+    </g>`;
+  });
+
+  const textForFont = `02 // GITHUB TELEMETRY LANGUAGE SHARE Sample 0123456789% ${metrics.map((m) => m.label).join(' ')} ${topLangs.map((l) => l.name).join(' ')}`;
 
   const body = `
-    ${cardFrame(width, height, theme)}
-    <text x="34" y="40" font-size="14" font-weight="700" fill="${theme.muted}">top languages</text>
-    ${isSample ? sampleBadge(width - 122, 22, theme) : ''}
-    ${cells.join('\n    ')}
+    ${cardFrame(width, height, theme, 'statsEdge')}
+    <text class="mono" x="24" y="36" font-size="12" font-weight="700" letter-spacing="0.8" fill="${theme.muted}">02 <tspan fill="${theme.primary}">//</tspan> GITHUB TELEMETRY</text>
+    ${isSample ? sampleBadge(width - 98, 18, theme) : ''}
+    <line x1="24" y1="54" x2="606" y2="54" stroke="${theme.border}" stroke-width="1"/>
+    ${kpis.join('\n    ')}
+    <text class="mono" x="24" y="168" font-size="11" font-weight="700" letter-spacing="0.7" fill="${theme.muted}">LANGUAGE SHARE</text>
+    <defs>
+      <clipPath id="langBarClip"><rect x="0" y="0" width="${barW}" height="10" rx="5"/></clipPath>
+    </defs>
+    <g transform="translate(24, 178)" clip-path="url(#langBarClip)">
+      ${segments.join('\n      ')}
+    </g>
     ${legend.join('\n    ')}
   `;
 
-  return wrapSvg({ width, height, textForFont, styles, body });
+  return wrapSvg({ width, height, textForFont, body });
 }
 
-export async function renderStreakCard({ data, isSample, theme }) {
+export async function renderStackBento({ config, theme }) {
   const width = 1280;
-  const height = 290;
+  const height = 284;
+
+  const groups = [
+    {
+      title: 'MOBILE &amp; CLIENT',
+      accent: theme.primary,
+      x: 24,
+      w: 392,
+      tools: ['Flutter', 'Dart', 'Swift', 'Firebase'],
+    },
+    {
+      title: 'BACKEND &amp; LANGUAGES',
+      accent: theme.secondary,
+      x: 432,
+      w: 412,
+      tools: ['C#', '.NET', 'Python', 'Node.js', 'JavaScript', 'Supabase'],
+    },
+    {
+      title: 'DATA &amp; INFRASTRUCTURE',
+      accent: '#3FB950',
+      x: 860,
+      w: 396,
+      tools: ['PostgreSQL', 'MongoDB', 'Redis', 'Docker', 'Git', 'GitHub Actions'],
+    },
+  ];
+
+  // Fallback if user edits config.stack outside defaults: ensure any extra/changed items render gracefully
+  const groupedSet = new Set(groups.flatMap((g) => g.tools));
+  const allConfigured = config.stack.slice(0, 16);
+  const usesCustom = allConfigured.some((t) => !groupedSet.has(t));
+
+  let panelsHtml = '';
+  if (!usesCustom) {
+    panelsHtml = groups.map((g) => {
+      const cols = 2;
+      const rows = Math.ceil(g.tools.length / cols);
+      const cellW = Math.floor((g.w - 36) / cols);
+      const gap = 8;
+      const totalGridH = 142;
+      const cellH = Math.floor((totalGridH - (rows - 1) * gap) / rows);
+
+      const tiles = g.tools.map((tool, i) => {
+        const r = Math.floor(i / cols);
+        const c = i % cols;
+        const tx = 14 + c * (cellW + 8);
+        const ty = 42 + r * (cellH + gap);
+        const icon = getIconSvg(tool, g.accent);
+        const iconY = Math.round((cellH - 21) / 2);
+        const textY = Math.round(cellH / 2 + 4.5);
+        return `<g transform="translate(${tx}, ${ty})">
+          <rect width="${cellW}" height="${cellH}" rx="9" fill="${theme.card}" stroke="${theme.border}" stroke-width="1"/>
+          <g transform="translate(12, ${iconY}) scale(0.88)">${icon}</g>
+          <text class="sans" x="42" y="${textY}" font-size="13" font-weight="600" fill="${theme.text}">${esc(tool)}</text>
+        </g>`;
+      });
+
+      return `<g transform="translate(${g.x}, 66)">
+        <rect width="${g.w}" height="196" rx="12" fill="${theme.bg}" stroke="${theme.border}" stroke-width="1"/>
+        <circle cx="18" cy="21" r="4" fill="${g.accent}"/>
+        <text class="mono" x="30" y="25" font-size="11" font-weight="700" letter-spacing="0.7" fill="${theme.muted}">${g.title}</text>
+        ${tiles.join('\n        ')}
+      </g>`;
+    }).join('\n    ');
+  } else {
+    const cols = 8;
+    const pillW = 144;
+    const pillH = 48;
+    panelsHtml = allConfigured.map((tool, i) => {
+      const r = Math.floor(i / cols);
+      const c = i % cols;
+      const x = 24 + c * (pillW + 11);
+      const y = 78 + r * (pillH + 14);
+      const accent = i % 2 === 0 ? theme.primary : theme.secondary;
+      const icon = getIconSvg(tool, accent);
+      return `<g transform="translate(${x}, ${y})">
+        <rect width="${pillW}" height="${pillH}" rx="10" fill="${theme.bg}" stroke="${theme.border}" stroke-width="1"/>
+        <g transform="translate(12, 12) scale(0.95)">${icon}</g>
+        <text class="sans" x="44" y="28.5" font-size="12.5" font-weight="600" fill="${theme.text}">${esc(tool)}</text>
+      </g>`;
+    }).join('\n    ');
+  }
+
+  const textForFont = `03 // ENGINEERING ARSENAL 16 TOOLS MOBILE & CLIENT BACKEND & LANGUAGES DATA & INFRASTRUCTURE ${allConfigured.join(' ')}`;
+
+  const body = `
+    ${cardFrame(width, height, theme, 'stackEdge')}
+    <text class="mono" x="24" y="36" font-size="12" font-weight="700" letter-spacing="0.8" fill="${theme.muted}">03 <tspan fill="${theme.primary}">//</tspan> ENGINEERING ARSENAL</text>
+    <text class="mono" x="1256" y="36" text-anchor="end" font-size="11.5" font-weight="600" fill="${theme.muted}">${allConfigured.length} CORE TECHNOLOGIES</text>
+    <line x1="24" y1="52" x2="1256" y2="52" stroke="${theme.border}" stroke-width="1"/>
+    ${panelsHtml}
+  `;
+
+  return wrapSvg({ width, height, textForFont, body });
+}
+
+export async function renderStreakBento({ data, isSample, theme }) {
+  const width = 1280;
+  const height = 236;
   const weeks = data.streak.weeks.slice(-52);
   const longestSet = new Set(data.streak.longest.dates || []);
-
   const lvlMap = {
     NONE: 0,
     FIRST_QUARTILE: 1,
@@ -417,206 +408,140 @@ export async function renderStreakCard({ data, isSample, theme }) {
     FOURTH_QUARTILE: 4,
   };
 
-  const gridX = 44;
-  const gridY = 74;
-  const step = 15;
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const gridX = 28;
+  const gridY = 82;
+  const step = 15.5;
   const squares = [];
-  let streakIdx = 0;
+  const monthLabels = [];
+  let lastMonth = -1;
+  let lastLabelWeek = -4;
 
   weeks.forEach((w, wi) => {
+    const firstDay = w.contributionDays[0];
+    if (firstDay) {
+      const m = new Date(firstDay.date + 'T00:00:00Z').getUTCMonth();
+      if (m !== lastMonth && wi < 50) {
+        lastMonth = m;
+        if (wi - lastLabelWeek >= 3) {
+          lastLabelWeek = wi;
+          monthLabels.push(`<text class="mono" x="${(gridX + wi * step).toFixed(1)}" y="72" font-size="10.5" fill="${theme.muted}">${months[m]}</text>`);
+        }
+      }
+    }
     w.contributionDays.forEach((d, di) => {
-      const x = gridX + wi * step;
-      const y = gridY + di * step;
+      const x = (gridX + wi * step).toFixed(1);
+      const y = (gridY + di * step).toFixed(1);
       const isStreak = longestSet.has(d.date);
       const lvl = lvlMap[d.contributionLevel] ?? (d.contributionCount > 0 ? 2 : 0);
-
-      if (isStreak) {
-        const delay = (0.45 + streakIdx * 0.05).toFixed(3);
-        streakIdx++;
-        squares.push(
-          `<rect class="streak-sq" x="${x}" y="${y}" width="12" height="12" rx="2.5" fill="${theme.secondary}" style="animation-delay:${delay}s"/>`
-        );
-      } else {
-        const delay = (wi * 0.008).toFixed(3);
-        squares.push(
-          `<rect class="cal-sq" x="${x}" y="${y}" width="12" height="12" rx="2.5" fill="${theme.squares[Math.min(3, lvl)]}" style="animation-delay:${delay}s"/>`
-        );
-      }
+      const fill = isStreak ? theme.secondary : theme.squares[Math.min(3, lvl)];
+      squares.push(`<rect x="${x}" y="${y}" width="12.5" height="12.5" rx="3" fill="${fill}"/>`);
     });
   });
 
-  const statX = 870;
   const cur = data.streak.current;
   const lng = data.streak.longest;
   const curRange = cur.start && cur.end ? `${cur.start} → ${cur.end}` : 'No active streak';
   const lngRange = lng.start && lng.end ? `${lng.start} → ${lng.end}` : '—';
-
-  const textForFont = `contribution streak Sample data Total Contributions Current Streak Longest Streak ${data.streak.totalContributions} ${cur.count} days ${lng.count} days ${curRange} ${lngRange}`;
-  const styles = `
-    @keyframes calIn {
-      0%, 3% { opacity: 0.12; }
-      12%, 86% { opacity: 1; }
-      94%, 100% { opacity: 0.12; }
-    }
-    @keyframes streakLit {
-      0%, 10% { opacity: 0.25; transform: scale(0.8); }
-      20%, 86% { opacity: 1; transform: scale(1.08); }
-      94%, 100% { opacity: 0.25; transform: scale(0.8); }
-    }
-    .cal-sq { animation: calIn 12s ease-out infinite; }
-    .streak-sq { transform-box: fill-box; transform-origin: center; animation: streakLit 12s ease-out infinite; }
-  `;
+  const textForFont = `04 // CONTRIBUTION CADENCE Sample ${months.join(' ')} TOTAL CONTRIBUTIONS CURRENT STREAK LONGEST STREAK ${data.streak.totalContributions} ${cur.count} days ${lng.count} days ${curRange} ${lngRange}`;
 
   const body = `
-    ${cardFrame(width, height, theme)}
-    <text x="44" y="42" font-size="14" font-weight="700" fill="${theme.muted}">contribution streak</text>
-    ${isSample ? sampleBadge(width - 136, 22, theme) : ''}
+    ${cardFrame(width, height, theme, 'streakEdge')}
+    <text class="mono" x="28" y="36" font-size="12" font-weight="700" letter-spacing="0.8" fill="${theme.muted}">04 <tspan fill="${theme.primary}">//</tspan> CONTRIBUTION CADENCE</text>
+    ${isSample ? sampleBadge(width - 102, 18, theme) : ''}
+    <line x1="28" y1="52" x2="1252" y2="52" stroke="${theme.border}" stroke-width="1"/>
+    ${monthLabels.join('\n    ')}
     ${squares.join('\n    ')}
-    <line x1="844" y1="68" x2="844" y2="246" stroke="${theme.border}" stroke-width="1.5"/>
-    <g transform="translate(${statX}, 84)">
-      <text font-size="12" font-weight="600" fill="${theme.muted}">Total Contributions</text>
-      <text y="28" font-size="24" font-weight="700" fill="${theme.text}">${data.streak.totalContributions}</text>
-      <text y="66" font-size="12" font-weight="600" fill="${theme.muted}">Current Streak</text>
-      <text y="94" font-size="22" font-weight="700" fill="${theme.primary}">${cur.count} days <tspan font-size="11" font-weight="400" fill="${theme.muted}">(${esc(curRange)})</tspan></text>
-      <text y="132" font-size="12" font-weight="600" fill="${theme.muted}">Longest Streak</text>
-      <text y="160" font-size="22" font-weight="700" fill="${theme.secondary}">${lng.count} days <tspan font-size="11" font-weight="400" fill="${theme.muted}">(${esc(lngRange)})</tspan></text>
+
+    <!-- Right telemetry stack -->
+    <g transform="translate(866, 66)">
+      <rect width="386" height="44" rx="10" fill="${theme.bg}" stroke="${theme.border}" stroke-width="1"/>
+      <rect x="0.5" y="10" width="3" height="24" rx="1.5" fill="${theme.text}"/>
+      <text class="mono" x="18" y="26" font-size="11" font-weight="600" fill="${theme.muted}">TOTAL CONTRIBUTIONS</text>
+      <text class="sans" x="368" y="28" text-anchor="end" font-size="20" font-weight="800" fill="${theme.text}">${data.streak.totalContributions}</text>
+
+      <g transform="translate(0, 52)">
+        <rect width="386" height="44" rx="10" fill="${theme.bg}" stroke="${theme.border}" stroke-width="1"/>
+        <rect x="0.5" y="10" width="3" height="24" rx="1.5" fill="${theme.primary}"/>
+        <text class="mono" x="18" y="20" font-size="10.5" font-weight="600" fill="${theme.muted}">CURRENT STREAK</text>
+        <text class="mono" x="18" y="35" font-size="10" fill="${theme.muted}">${esc(curRange)}</text>
+        <text class="sans" x="368" y="28" text-anchor="end" font-size="19" font-weight="800" fill="${theme.primary}">${cur.count} days</text>
+      </g>
+
+      <g transform="translate(0, 104)">
+        <rect width="386" height="44" rx="10" fill="${theme.bg}" stroke="${theme.border}" stroke-width="1"/>
+        <rect x="0.5" y="10" width="3" height="24" rx="1.5" fill="${theme.secondary}"/>
+        <text class="mono" x="18" y="20" font-size="10.5" font-weight="600" fill="${theme.muted}">LONGEST STREAK</text>
+        <text class="mono" x="18" y="35" font-size="10" fill="${theme.muted}">${esc(lngRange)}</text>
+        <text class="sans" x="368" y="28" text-anchor="end" font-size="19" font-weight="800" fill="${theme.secondary}">${lng.count} days</text>
+      </g>
     </g>
   `;
 
-  return wrapSvg({ width, height, textForFont, styles, body });
+  return wrapSvg({ width, height, textForFont, body });
 }
 
-export async function renderProjectsHeadingCard({ theme }) {
-  const width = 1280;
-  const height = 68;
-  const textForFont = 'featured projects // 4 selected builds';
-  const styles = `
-    @keyframes pulseSq {
-      0%, 10% { opacity: 0.3; }
-      20%, 86% { opacity: 1; }
-      94%, 100% { opacity: 0.3; }
-    }
-    .p-sq { animation: pulseSq 12s ease-in-out infinite; }
-  `;
-  const body = `
-    ${cardFrame(width, height, theme)}
-    <rect class="p-sq" x="34" y="27" width="14" height="14" rx="3" fill="${theme.primary}"/>
-    <rect class="p-sq" x="52" y="27" width="14" height="14" rx="3" fill="${theme.secondary}" style="animation-delay:0.15s"/>
-    <text x="80" y="39" font-size="15" font-weight="700" fill="${theme.text}">featured projects <tspan fill="${theme.muted}" font-weight="400">// 4 selected builds</tspan></text>
-  `;
-  return wrapSvg({ width, height, textForFont, styles, body });
-}
-
-export async function renderProjectCard({ project, index, theme }) {
+export async function renderProjectBento({ project, index, theme }) {
   const width = 630;
-  const height = 190;
-  const descLines = wrapText(project.description, 52).slice(0, 2);
+  const height = 184;
+  const descLines = wrapText(project.description, 58).slice(0, 2);
+  const accent = index % 2 === 0 ? theme.primary : theme.secondary;
+  const isPrivate = project.tags.some((t) => t.toLowerCase() === 'private');
+  const statusLabel = isPrivate ? 'PRIVATE REPO' : project.url.includes('ARCA_TRIBUN') ? 'OPEN SOURCE' : 'IN DEVELOPMENT';
+  const statusColor = isPrivate ? theme.secondary : '#3FB950';
 
-  let tagX = 34;
+  let tagX = 24;
   const tagEls = project.tags.slice(0, 3).map((tag) => {
-    const w = tag.length * 7.4 + 20;
-    const el = `<g transform="translate(${tagX}, 138)">
-      <rect width="${w}" height="24" rx="6" fill="${theme.tile}" stroke="${theme.border}" stroke-width="1"/>
-      <text x="${w / 2}" y="16" text-anchor="middle" font-size="11" font-weight="600" fill="${theme.muted}">${esc(tag)}</text>
+    const w = tag.length * 7.1 + 20;
+    const el = `<g transform="translate(${tagX}, 136)">
+      <rect width="${w}" height="24" rx="7" fill="${theme.bg}" stroke="${theme.border}" stroke-width="1"/>
+      <text class="mono" x="${w / 2}" y="15.5" text-anchor="middle" font-size="10.8" font-weight="600" fill="${theme.muted}">${esc(tag)}</text>
     </g>`;
     tagX += w + 8;
     return el;
   });
 
-  const delay = (index * 0.14).toFixed(2);
-  const textForFont = `${project.name} ${descLines.join(' ')} ${project.language} ${project.tags.join(' ')}`;
-  const styles = `
-    @keyframes cardIn {
-      0%, 4% { opacity: 0.2; transform: translateY(6px); }
-      14%, 86% { opacity: 1; transform: translateY(0); }
-      94%, 100% { opacity: 0.2; transform: translateY(6px); }
-    }
-    .proj-inner { animation: cardIn 12s ease-out infinite; }
-  `;
+  const textForFont = `${statusLabel} ${project.language} ${project.tags.join(' ')} ↗`;
 
   const body = `
-    ${cardFrame(width, height, theme)}
-    <g class="proj-inner" style="animation-delay:${delay}s">
-      <rect x="34" y="30" width="12" height="12" rx="3" fill="${theme.primary}"/>
-      <text x="56" y="41" font-size="18" font-weight="700" fill="${theme.text}">${esc(project.name)}</text>
-      <text x="34" y="76" font-size="13" font-weight="400" fill="${theme.muted}">${esc(descLines[0] || '')}</text>
-      ${descLines[1] ? `<text x="34" y="96" font-size="13" font-weight="400" fill="${theme.muted}">${esc(descLines[1])}</text>` : ''}
-      <circle cx="516" cy="36" r="5" fill="${project.languageColor || theme.secondary}"/>
-      <text x="528" y="40" font-size="12" font-weight="600" fill="${theme.muted}">${esc(project.language)}</text>
-      ${tagEls.join('\n      ')}
+    ${cardFrame(width, height, theme, `projEdge${index}`)}
+    <g transform="translate(24, 22)">
+      <circle cx="5" cy="7" r="4" fill="${statusColor}"/>
+      <text class="mono" x="15" y="10.5" font-size="10.5" font-weight="700" letter-spacing="0.6" fill="${theme.muted}">${statusLabel}</text>
+
+      <g transform="translate(490, 0)">
+        <circle cx="0" cy="7" r="4.5" fill="${project.languageColor || accent}"/>
+        <text class="mono" x="10" y="10.5" font-size="11.5" font-weight="600" fill="${theme.muted}">${esc(project.language)}</text>
+      </g>
     </g>
+
+    <text class="sans" x="24" y="64" font-size="20" font-weight="700" fill="${theme.text}">${esc(project.name)}</text>
+    <text class="mono" x="606" y="62" text-anchor="end" font-size="16" font-weight="700" fill="${accent}">↗</text>
+
+    <text class="sans" x="24" y="92" font-size="13.5" fill="${theme.muted}">${esc(descLines[0] || '')}</text>
+    ${descLines[1] ? `<text class="sans" x="24" y="112" font-size="13.5" fill="${theme.muted}">${esc(descLines[1])}</text>` : ''}
+
+    ${tagEls.join('\n    ')}
   `;
 
-  return wrapSvg({ width, height, textForFont, styles, body });
+  return wrapSvg({ width, height, textForFont, body });
 }
 
-export async function renderLinkCard({ link, index, theme }) {
+export async function renderLinkBento({ link, index, theme }) {
   const width = 305;
-  const height = 84;
-  const iconColor = index % 2 === 0 ? theme.primary : theme.secondary;
-  const icon = getIconSvg(link.icon, iconColor);
-  const delay = (index * 0.12).toFixed(2);
-  const textForFont = `${link.label} ${link.handle}`;
-  const styles = `
-    @keyframes btnPop {
-      0%, 4% { opacity: 0.25; transform: scale(0.95); }
-      14%, 86% { opacity: 1; transform: scale(1); }
-      94%, 100% { opacity: 0.25; transform: scale(0.95); }
-    }
-    .btn-in { transform-box: fill-box; transform-origin: center; animation: btnPop 12s ease-out infinite; }
-  `;
+  const height = 74;
+  const accent = index % 2 === 0 ? theme.primary : theme.secondary;
+  const icon = getIconSvg(link.icon, accent);
+  const textForFont = `${link.handle} ↗`;
 
   const body = `
-    ${cardFrame(width, height, theme)}
-    <g class="btn-in" style="animation-delay:${delay}s">
-      <rect x="20" y="20" width="44" height="44" rx="10" fill="${theme.tile}" stroke="${theme.border}" stroke-width="1"/>
-      <g transform="translate(30, 30)">${icon}</g>
-      <text x="78" y="38" font-size="14" font-weight="700" fill="${theme.text}">${esc(link.label)}</text>
-      <text x="78" y="57" font-size="12" font-weight="400" fill="${theme.muted}">${esc(link.handle)}</text>
-    </g>
+    ${cardFrame(width, height, theme, `linkEdge${index}`)}
+    <rect x="14" y="15" width="44" height="44" rx="11" fill="${theme.bg}" stroke="${theme.border}" stroke-width="1"/>
+    <g transform="translate(24, 25)">${icon}</g>
+    <text class="sans" x="70" y="34" font-size="14" font-weight="700" fill="${theme.text}">${esc(link.label)}</text>
+    <text class="mono" x="70" y="52" font-size="11" fill="${theme.muted}">${esc(link.handle)}</text>
+    <text class="mono" x="288" y="42" text-anchor="end" font-size="14" font-weight="700" fill="${accent}">↗</text>
   `;
 
-  return wrapSvg({ width, height, textForFont, styles, body });
-}
-
-export async function renderFooterCard({ theme }) {
-  const width = 1280;
-  const height = 108;
-  const barCount = 32;
-  const barX = 310;
-  const barY = 46;
-  const squares = [];
-
-  for (let i = 0; i < barCount; i++) {
-    const delay = (0.1 + i * 0.035).toFixed(3);
-    const fill = i >= barCount - 6 ? theme.secondary : theme.primary;
-    squares.push(
-      `<rect class="bar-sq" x="${barX + i * 18}" y="${barY}" width="14" height="14" rx="3" fill="${fill}" style="animation-delay:${delay}s"/>`
-    );
-  }
-
-  const textForFont = '$ git push origin main Everything up-to-date';
-  const styles = `
-    @keyframes barFill {
-      0%, 4% { opacity: 0.12; transform: scale(0.75); }
-      14%, 86% { opacity: 1; transform: scale(1); }
-      94%, 100% { opacity: 0.12; transform: scale(0.75); }
-    }
-    @keyframes doneMsg {
-      0%, 16% { opacity: 0; }
-      24%, 86% { opacity: 1; }
-      94%, 100% { opacity: 0; }
-    }
-    .bar-sq { transform-box: fill-box; transform-origin: center; animation: barFill 12s ease-out infinite; }
-    .done-msg { animation: doneMsg 12s ease-out infinite; }
-  `;
-
-  const body = `
-    ${cardFrame(width, height, theme)}
-    <text x="44" y="58" font-size="15" font-weight="700" fill="${theme.text}"><tspan fill="${theme.primary}">$</tspan> git push origin main</text>
-    ${squares.join('\n    ')}
-    <text class="done-msg" x="1236" y="58" text-anchor="end" font-size="14" font-weight="700" fill="${theme.secondary}">Everything up-to-date</text>
-  `;
-
-  return wrapSvg({ width, height, textForFont, styles, body });
+  return wrapSvg({ width, height, textForFont, body });
 }

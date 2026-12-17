@@ -1,46 +1,32 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/header-dark.svg" />
-    <img src="./profile/cards/header-light.svg" alt="Emirhan Özkaya (@CREDO019) — Flutter &amp; Backend Developer building product-focused apps &amp; applied AI" width="100%" />
+    <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/hero-dark.svg" />
+    <img src="./profile/cards/hero-light.svg" alt="Emirhan Özkaya (@CREDO019) — Flutter &amp; Backend Developer building product-focused apps &amp; applied AI" width="100%" />
   </picture>
 </p>
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/about-dark.svg" />
-    <img src="./profile/cards/about-light.svg" alt="About Emirhan Özkaya as git log" width="100%" />
+    <img src="./profile/cards/about-light.svg" alt="About Emirhan Özkaya — recent logs" width="49%" />
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/overview-dark.svg" />
+    <img src="./profile/cards/overview-light.svg" alt="GitHub telemetry and language share for CREDO019" width="49%" />
   </picture>
 </p>
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/stack-dark.svg" />
-    <img src="./profile/cards/stack-light.svg" alt="Tech stack: Flutter, Dart, Swift, C#, .NET, Python, JavaScript, Node.js, MongoDB, PostgreSQL, Firebase, Supabase, Redis, Docker, Git, GitHub Actions" width="100%" />
-  </picture>
-</p>
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/stats-dark.svg" />
-    <img src="./profile/cards/stats-light.svg" alt="GitHub stats for CREDO019" width="49%" />
-  </picture>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/languages-dark.svg" />
-    <img src="./profile/cards/languages-light.svg" alt="Top programming languages for CREDO019" width="49%" />
+    <img src="./profile/cards/stack-light.svg" alt="Engineering arsenal: Flutter, Dart, Swift, C#, .NET, Python, JavaScript, Node.js, MongoDB, PostgreSQL, Firebase, Supabase, Redis, Docker, Git, GitHub Actions" width="100%" />
   </picture>
 </p>
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/streak-dark.svg" />
-    <img src="./profile/cards/streak-light.svg" alt="Contribution calendar and streak for CREDO019" width="100%" />
-  </picture>
-</p>
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/projects-heading-dark.svg" />
-    <img src="./profile/cards/projects-heading-light.svg" alt="Featured projects" width="100%" />
+    <img src="./profile/cards/streak-light.svg" alt="Contribution cadence for CREDO019" width="100%" />
   </picture>
 </p>
 
@@ -83,11 +69,4 @@
     <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/link-4-dark.svg" />
     <img src="./profile/cards/link-4-light.svg" alt="Email: info@credo.net.tr" width="23%" />
   </picture></a>
-</p>
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/footer-dark.svg" />
-    <img src="./profile/cards/footer-light.svg" alt="git push origin main — Everything up-to-date" width="100%" />
-  </picture>
 </p>
