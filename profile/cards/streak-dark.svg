@@ -397,6 +397,7 @@
     <rect x="803.0" y="159.5" width="12.5" height="12.5" rx="3" fill="#21262D"/>
     <rect x="803.0" y="175.0" width="12.5" height="12.5" rx="3" fill="#21262D"/>
     <rect x="818.5" y="82.0" width="12.5" height="12.5" rx="3" fill="#21262D"/>
+    <rect x="818.5" y="97.5" width="12.5" height="12.5" rx="3" fill="#21262D"/>
 
     <!-- Right telemetry stack -->
     <g transform="translate(866, 66)">
